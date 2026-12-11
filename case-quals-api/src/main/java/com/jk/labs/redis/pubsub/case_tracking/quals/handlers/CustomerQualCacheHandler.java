@@ -4,6 +4,7 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.jk.labs.redis.pubsub.case_tracking.quals.dto.CustomerQualCtx;
 import com.jk.labs.redis.pubsub.case_tracking.quals.dto.CustomerQualResp;
+import com.jk.labs.redis.pubsub.case_tracking.quals.dto.OrderCreatedSubscriptionCtx;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -13,6 +14,7 @@ import org.springframework.stereotype.Component;
 import java.time.Duration;
 import java.util.Optional;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 @Component
 public class CustomerQualCacheHandler {
@@ -59,15 +61,21 @@ public class CustomerQualCacheHandler {
         }
     }
 
-    public int evictAll() {
+    public int evictForAccount(OrderCreatedSubscriptionCtx ctx) {
+        String suffix = ":" + ctx.event().accountNumber();
         Set<String> keys = redis.opsForSet().members(INDEX_KEY);
-        int removed = 0;
-        if (keys != null && !keys.isEmpty()) {
-            Long deleted = redis.delete(keys);
-            removed = deleted == null ? 0 : deleted.intValue();
+        if (keys == null || keys.isEmpty()) {
+            return 0;
         }
-        redis.delete(INDEX_KEY);
-        return removed;
+        Set<String> matches = keys.stream()
+                .filter(key -> key.endsWith(suffix))
+                .collect(Collectors.toSet());
+        if (matches.isEmpty()) {
+            return 0;
+        }
+        Long deleted = redis.delete(matches);
+        redis.opsForSet().remove(INDEX_KEY, matches.toArray());
+        return deleted == null ? 0 : deleted.intValue();
     }
 
     private String key(CustomerQualCtx ctx) {

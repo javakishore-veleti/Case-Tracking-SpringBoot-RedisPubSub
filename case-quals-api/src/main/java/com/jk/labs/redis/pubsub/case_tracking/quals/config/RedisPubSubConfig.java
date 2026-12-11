@@ -1,6 +1,6 @@
 package com.jk.labs.redis.pubsub.case_tracking.quals.config;
 
-import com.jk.labs.redis.pubsub.case_tracking.quals.handlers.redis.subscribers.OrderCreatedEventHandler;
+import com.jk.labs.redis.pubsub.case_tracking.quals.handlers.redis.subscribers.order_create.OrderCreatedEventHandler;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
