@@ -1,4 +1,4 @@
-package com.jk.labs.redis.pubsub.case_tracking.fulfillment.handlers;
+package com.jk.labs.redis.pubsub.case_tracking.fulfillment.handlers.redis.subscribers;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

@@ -20,7 +20,7 @@ Facades and tasks take one context object. They do not take channel, account num
 - The value returned through the layers is a `Resp` type, such as `CustomerQualResp` and `OrderResp`.
 - The HTTP body is a separate type defined with the OpenAPI document, such as `CustomerQualificationsResponse` and `OrderCreatedResponse`.
 
-Redis cache and pub/sub live in each service's `handlers` package.
+Redis cache handlers stay in each service's `handlers` package. Publishers live in `handlers.redis.publish`. Subscribers live in `handlers.redis.subscribers`.
 
 ## What each service does
 

@@ -1,4 +1,4 @@
-package com.jk.labs.redis.pubsub.case_tracking.orders.handlers;
+package com.jk.labs.redis.pubsub.case_tracking.orders.handlers.redis.publish;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;

@@ -1,8 +1,9 @@
-package com.jk.labs.redis.pubsub.case_tracking.quals.handlers;
+package com.jk.labs.redis.pubsub.case_tracking.quals.handlers.redis.subscribers;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.jk.labs.redis.pubsub.case_tracking.quals.dto.OrderCreatedEvent;
+import com.jk.labs.redis.pubsub.case_tracking.quals.handlers.CustomerQualCacheHandler;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.data.redis.connection.Message;

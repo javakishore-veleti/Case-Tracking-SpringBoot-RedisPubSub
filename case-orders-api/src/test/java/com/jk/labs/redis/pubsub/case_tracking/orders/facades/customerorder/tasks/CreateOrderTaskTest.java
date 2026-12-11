@@ -5,7 +5,7 @@ import com.jk.labs.redis.pubsub.case_tracking.orders.dto.CreateOrderCtx;
 import com.jk.labs.redis.pubsub.case_tracking.orders.dto.CreateOrderReq;
 import com.jk.labs.redis.pubsub.case_tracking.orders.dto.OrderResp;
 import com.jk.labs.redis.pubsub.case_tracking.orders.handlers.CustomerOrderCacheHandler;
-import com.jk.labs.redis.pubsub.case_tracking.orders.handlers.OrderCreatedPublisher;
+import com.jk.labs.redis.pubsub.case_tracking.orders.handlers.redis.publish.OrderCreatedPublisher;
 import org.junit.jupiter.api.Test;
 
 import java.time.Instant;

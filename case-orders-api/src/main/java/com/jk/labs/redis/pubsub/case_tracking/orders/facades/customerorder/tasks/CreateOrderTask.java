@@ -4,7 +4,7 @@ import com.jk.labs.redis.pubsub.case_tracking.orders.dao.CustomerOrderDao;
 import com.jk.labs.redis.pubsub.case_tracking.orders.dto.CreateOrderCtx;
 import com.jk.labs.redis.pubsub.case_tracking.orders.dto.OrderResp;
 import com.jk.labs.redis.pubsub.case_tracking.orders.handlers.CustomerOrderCacheHandler;
-import com.jk.labs.redis.pubsub.case_tracking.orders.handlers.OrderCreatedPublisher;
+import com.jk.labs.redis.pubsub.case_tracking.orders.handlers.redis.publish.OrderCreatedPublisher;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;

@@ -1,4 +1,4 @@
-package com.jk.labs.redis.pubsub.case_tracking.fulfillment.handlers;
+package com.jk.labs.redis.pubsub.case_tracking.fulfillment.handlers.redis.subscribers;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.data.redis.connection.DefaultMessage;
