@@ -2,11 +2,11 @@
 
 Three independently deployable Spring Boot services share one Redis channel. Creating an order publishes `ORDER_CREATED`. The quals service drops its Redis cache. The fulfillment service logs the message.
 
-| Service | Port | Database | Profile file |
-| --- | --- | --- | --- |
-| `case-quals-api` | 8081 | `case_qual_db` | `case-quals-api/src/main/resources/local-postgres.yaml` |
-| `case-orders-api` | 8082 | `case_orders_db` | `case-orders-api/src/main/resources/local-postgres.yaml` |
-| `case-orders-fulfillment-api` | 8083 | `case_orders_fulfill_db` | `case-orders-fulfillment-api/src/main/resources/local-postgres.yaml` |
+| Service | Port | Schema in the `postgres` database |
+| --- | --- | --- |
+| `case-quals-api` | 8081 | `case_qual_db` |
+| `case-orders-api` | 8082 | `case_orders_db` |
+| `case-orders-fulfillment-api` | 8083 | `case_orders_fulfill_db` |
 
 Base package for every service: `com.jk.labs.redis.pubsub.case_tracking`.
 
@@ -45,18 +45,20 @@ OpenAPI documents are in `open-api/<service>/openapi.yaml`.
 Prerequisites: JDK 21, Maven, Redis on `localhost:6379`, and Postgres when using the `local-postgres` profile.
 
 ```bash
-bash scripts/init-local-postgres.sh
 npm run local:middleware:apis:build:all
 npm run local:middleware:apis:all:start
+npm run local:middleware:apis:all:run:local-containers
 npm run local:middleware:apis:all:status
 npm run local:middleware:apis:all:stop
 ```
 
 `build:all` runs `app_build.sh` in each module, which runs `mvn clean install` for that service.
 
-`start` runs each module's `app_start.sh`, which calls `app_run.sh`. `app_run.sh` always runs `mvn clean install -DskipTests` and then starts the service. The default Spring profile is `local-postgres`. For the in-memory H2 database set `APP_PROFILE=h2`.
+`start` runs each module's `app_start.sh`, which calls `app_run.sh`. `app_run.sh` always runs `mvn clean install -DskipTests` and then starts the service with the Spring profile `local-dev` (`application-local-dev.yaml`, in-memory H2).
 
-Postgres connection settings come from `POSTGRES_HOST`, `POSTGRES_PORT`, `POSTGRES_USER`, and `POSTGRES_PASSWORD`. Defaults are `localhost`, `5432`, `postgres`, and `postgres`. Redis host and port come from `REDIS_HOST` and `REDIS_PORT`.
+`local:middleware:apis:all:run:local-containers` runs `app_run_local_containers.sh` in each module. That script also clean-installs with tests skipped, then starts the service with the Spring profile `local-postgres` (`application-local-postgres.yaml`). It connects to the existing `postgres` database. Each service creates its schema when the schema is missing.
+
+Postgres connection settings come from `POSTGRES_HOST`, `POSTGRES_PORT`, `POSTGRES_DB`, `POSTGRES_USER`, and `POSTGRES_PASSWORD`. Defaults are `localhost`, `5432`, `postgres`, `postgres`, and `postgres`. Redis host and port come from `REDIS_HOST` and `REDIS_PORT`.
 
 ```bash
 curl "http://localhost:8081/api/v1/customer-quals?channel=WEB&accountNumber=ACC-1001"

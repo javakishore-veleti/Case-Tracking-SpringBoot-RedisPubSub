@@ -1,7 +1,4 @@
 spring:
-  config:
-    activate:
-      on-profile: h2
   datasource:
     url: jdbc:h2:mem:case_qual_db;MODE=PostgreSQL;DB_CLOSE_DELAY=-1;DATABASE_TO_LOWER=TRUE;CASE_INSENSITIVE_IDENTIFIERS=TRUE
     driver-class-name: org.h2.Driver

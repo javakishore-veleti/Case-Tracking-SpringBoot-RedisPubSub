@@ -2,11 +2,7 @@ spring:
   application:
     name: case-orders-api
   profiles:
-    active: ${APP_PROFILE:h2}
-  config:
-    import:
-      - optional:classpath:h2.yaml
-      - optional:classpath:local-postgres.yaml
+    active: local-dev
   liquibase:
     change-log: classpath:db/changelog/db.changelog-master.yaml
   data:

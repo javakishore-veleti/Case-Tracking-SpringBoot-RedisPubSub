@@ -63,7 +63,7 @@ launch_app() {
     echo "$APP_NAME already running (pid $(cat "$PID_FILE")) on port $APP_PORT"
     exit 0
   fi
-  local profile="${APP_PROFILE:-local-postgres}"
+  local profile="${APP_PROFILE:-local-dev}"
   cd "$MODULE_DIR"
   nohup mvn spring-boot:run -Dspring-boot.run.profiles="$profile" >>"$LOG_FILE" 2>&1 &
   echo $! >"$PID_FILE"

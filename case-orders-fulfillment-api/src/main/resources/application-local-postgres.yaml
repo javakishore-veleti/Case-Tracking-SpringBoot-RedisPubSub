@@ -1,0 +1,15 @@
+spring:
+  datasource:
+    url: jdbc:postgresql://${POSTGRES_HOST:localhost}:${POSTGRES_PORT:5432}/${POSTGRES_DB:postgres}
+    driver-class-name: org.postgresql.Driver
+    username: ${POSTGRES_USER:postgres}
+    password: ${POSTGRES_PASSWORD:postgres}
+    hikari:
+      connection-init-sql: SET search_path TO case_orders_fulfill_db
+  liquibase:
+    default-schema: case_orders_fulfill_db
+    liquibase-schema: case_orders_fulfill_db
+
+app:
+  db:
+    schema: case_orders_fulfill_db

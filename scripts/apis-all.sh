@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
-# Runs app_build.sh, app_start.sh, app_stop.sh, or app_status.sh in every API module.
+# Runs app_build.sh, app_start.sh, app_stop.sh, app_status.sh, or app_run_local_containers.sh.
 set -euo pipefail
 
-ACTION="${1:?usage: apis-all.sh build|start|stop|status}"
+ACTION="${1:?usage: apis-all.sh build|start|stop|status|run_local_containers}"
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
 case "$ACTION" in
-  build|start|stop|status) ;;
+  build|start|stop|status|run_local_containers) ;;
   *)
-    echo "usage: apis-all.sh build|start|stop|status" >&2
+    echo "usage: apis-all.sh build|start|stop|status|run_local_containers" >&2
     exit 1
     ;;
 esac

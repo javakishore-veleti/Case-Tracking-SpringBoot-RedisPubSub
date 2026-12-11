@@ -1,9 +1,0 @@
-spring:
-  config:
-    activate:
-      on-profile: local-postgres
-  datasource:
-    url: jdbc:postgresql://${POSTGRES_HOST:localhost}:${POSTGRES_PORT:5432}/case_orders_fulfill_db
-    driver-class-name: org.postgresql.Driver
-    username: ${POSTGRES_USER:postgres}
-    password: ${POSTGRES_PASSWORD:postgres}

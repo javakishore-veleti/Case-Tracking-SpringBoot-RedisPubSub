@@ -5,6 +5,7 @@
   "scripts": {
     "local:middleware:apis:build:all": "bash scripts/apis-all.sh build",
     "local:middleware:apis:all:start": "bash scripts/apis-all.sh start",
+    "local:middleware:apis:all:run:local-containers": "bash scripts/apis-all.sh run_local_containers",
     "local:middleware:apis:all:stop": "bash scripts/apis-all.sh stop",
     "local:middleware:apis:all:status": "bash scripts/apis-all.sh status"
   }
