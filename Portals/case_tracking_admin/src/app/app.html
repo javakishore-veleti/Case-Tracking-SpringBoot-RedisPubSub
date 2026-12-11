@@ -1,0 +1,31 @@
+<div class="app-frame">
+  <header class="topbar">
+    <a class="brand" routerLink="/customers">
+      <span class="brand-mark" aria-hidden="true"></span>
+      <span>
+        <span class="brand-name">Case Tracking</span>
+        <span class="brand-sub">Administration</span>
+      </span>
+    </a>
+    <nav class="topnav" aria-label="Primary">
+      @for (section of sections; track section.id) {
+        <a [routerLink]="section.path" routerLinkActive="active">{{ section.label }}</a>
+      }
+    </nav>
+  </header>
+  <div class="workspace">
+    <aside class="sidenav" aria-label="Section">
+      <p class="sidenav-kicker">{{ activeSection().label }}</p>
+      @for (link of activeSection().links; track link.path) {
+        <a
+          [routerLink]="link.path"
+          routerLinkActive="active"
+          [routerLinkActiveOptions]="{ exact: link.exact }"
+        >{{ link.label }}</a>
+      }
+    </aside>
+    <main class="canvas">
+      <router-outlet />
+    </main>
+  </div>
+</div>

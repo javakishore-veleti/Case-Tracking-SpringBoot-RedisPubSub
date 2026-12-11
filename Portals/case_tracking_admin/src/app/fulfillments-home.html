@@ -1,0 +1,49 @@
+<header class="page-head">
+  <div>
+    <h1>Fulfillments</h1>
+    <p class="lede">Create a fake order. case-orders-api stores it and publishes ORDER_CREATED.</p>
+  </div>
+</header>
+
+<section class="choice-card">
+  <label for="fulfillment-account">Customer</label>
+  <select id="fulfillment-account" class="form-select mb-3" [value]="accountNumber()" (change)="choose($event)">
+    @for (customer of customers; track customer.accountNumber) {
+      <option [value]="customer.accountNumber">{{ customer.accountNumber }} · {{ customer.channel }}</option>
+    }
+  </select>
+  <button type="button" class="btn btn-copper" (click)="createFakeOrder()" [disabled]="creating()">
+    {{ creating() ? 'Creating…' : 'Create Fake Order' }}
+  </button>
+  @if (notice()) {
+    <p class="result-banner">{{ notice() }}</p>
+  }
+  @if (error()) {
+    <p class="alert-warm mt-3" role="alert">{{ error() }}</p>
+  }
+</section>
+
+<section class="panel">
+  <div class="panel-head">
+    <h2>Orders created this session</h2>
+    <span class="count">{{ createdOrders().length }}</span>
+  </div>
+  <app-paged-accordion [items]="createdOrders()" [pageSize]="10" [track]="trackOrder" emptyLabel="No fake order has been created yet.">
+    <ng-template appAccHeader let-order>
+      <span class="acc-title">
+        <span>{{ order.orderNumber }}</span>
+        <span>{{ order.accountNumber }}</span>
+        <span class="pill" [class]="'pill status-' + order.orderStatus">{{ order.orderStatus }}</span>
+      </span>
+    </ng-template>
+    <ng-template appAccBody let-order>
+      <p class="fact"><span>Order id</span>{{ order.orderId }}</p>
+      <p class="fact"><span>Account</span>{{ order.accountNumber }}</p>
+      <p class="fact"><span>Channel</span>{{ order.channel }}</p>
+      <p class="fact"><span>VIN</span>{{ order.vin }}</p>
+      <p class="fact"><span>Type</span>{{ order.orderType }}</p>
+      <p class="fact"><span>Status</span>{{ order.orderStatus }}</p>
+      <p class="fact"><span>Created</span>{{ order.createdAt }}</p>
+    </ng-template>
+  </app-paged-accordion>
+</section>

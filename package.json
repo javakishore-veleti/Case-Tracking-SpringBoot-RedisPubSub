@@ -7,6 +7,12 @@
     "local:middleware:apis:all:start": "bash scripts/apis-all.sh start",
     "local:middleware:apis:all:run:local-containers": "bash scripts/apis-all.sh run_local_containers",
     "local:middleware:apis:all:stop": "bash scripts/apis-all.sh stop",
-    "local:middleware:apis:all:status": "bash scripts/apis-all.sh status"
+    "local:middleware:apis:all:status": "bash scripts/apis-all.sh status",
+    "local:portals:all:start": "bash scripts/portals-all.sh start",
+    "local:portals:all:stop": "bash scripts/portals-all.sh stop",
+    "local:portals:all:status": "bash scripts/portals-all.sh status",
+    "local:middleware-portals:all:start": "bash scripts/middleware-portals-all.sh start",
+    "local:middleware-portals:all:stop": "bash scripts/middleware-portals-all.sh stop",
+    "local:middleware-portals:all:status": "bash scripts/middleware-portals-all.sh status"
   }
 }

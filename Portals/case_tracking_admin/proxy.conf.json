@@ -1,0 +1,16 @@
+{
+  "/quals-api": {
+    "target": "http://localhost:8081",
+    "secure": false,
+    "pathRewrite": {
+      "^/quals-api": ""
+    }
+  },
+  "/orders-api": {
+    "target": "http://localhost:8082",
+    "secure": false,
+    "pathRewrite": {
+      "^/orders-api": ""
+    }
+  }
+}

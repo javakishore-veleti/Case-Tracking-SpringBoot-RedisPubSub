@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Case Tracking API specs</title>
+  <link rel="stylesheet" href="https://unpkg.com/swagger-ui-dist@5.18.2/swagger-ui.css">
+  <style>
+    :root {
+      --ink: #1c1915;
+      --paper: #f4f0e6;
+      --card: #fffdf8;
+      --line: #d9d0c1;
+      --accent: #9a3412;
+      --accent-soft: #f3e6dc;
+      --muted: #6b6258;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: var(--paper);
+      font: 16px/1.5 "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+    }
+
+    header {
+      padding: 2.5rem 1.5rem 1.25rem;
+      max-width: 960px;
+      margin: 0 auto;
+    }
+
+    h1 {
+      margin: 0 0 0.35rem;
+      font-size: 2rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+    }
+
+    header p {
+      margin: 0;
+      color: var(--muted);
+      max-width: 42rem;
+    }
+
+    main {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 0 1.5rem 3rem;
+    }
+
+    .specs {
+      display: grid;
+      gap: 0.75rem;
+      margin: 1.5rem 0;
+    }
+
+    .spec {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 0.75rem 1.25rem;
+      align-items: center;
+      padding: 1rem 1.1rem;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+    }
+
+    .spec h2 {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 600;
+    }
+
+    .spec p {
+      margin: 0.15rem 0 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .actions {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    @media (max-width: 640px) {
+      .spec {
+        grid-template-columns: 1fr;
+      }
+
+      .actions {
+        justify-content: flex-start;
+      }
+    }
+
+    a.button {
+      display: inline-block;
+      padding: 0.4rem 0.75rem;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      color: var(--ink);
+      background: transparent;
+      text-decoration: none;
+      font: 600 0.85rem/1.2 ui-sans-serif, system-ui, sans-serif;
+    }
+
+    a.button.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fffaf5;
+    }
+
+    a.button[aria-current="true"] {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    #swagger-ui {
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .swagger-ui .topbar { display: none; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Case Tracking API specs</h1>
+    <p>OpenAPI documents for the three services. Raw YAML opens in the browser. View loads the same file in Swagger UI. Serve this folder over HTTP so Swagger UI can read the files.</p>
+  </header>
+  <main>
+    <section class="specs" aria-label="API specifications">
+      <article class="spec">
+        <div>
+          <h2>case-quals-api</h2>
+          <p>Port 8081 · customer qualifications</p>
+        </div>
+        <div class="actions">
+          <a class="button" href="case-quals-api/openapi.yaml">OpenAPI YAML</a>
+          <a class="button primary view" href="#case-quals-api" data-spec="case-quals-api/openapi.yaml">View</a>
+        </div>
+      </article>
+      <article class="spec">
+        <div>
+          <h2>case-orders-api</h2>
+          <p>Port 8082 · read and create orders</p>
+        </div>
+        <div class="actions">
+          <a class="button" href="case-orders-api/openapi.yaml">OpenAPI YAML</a>
+          <a class="button primary view" href="#case-orders-api" data-spec="case-orders-api/openapi.yaml">View</a>
+        </div>
+      </article>
+      <article class="spec">
+        <div>
+          <h2>case-orders-fulfillment-api</h2>
+          <p>Port 8083 · health</p>
+        </div>
+        <div class="actions">
+          <a class="button" href="case-orders-fulfillment-api/openapi.yaml">OpenAPI YAML</a>
+          <a class="button primary view" href="#case-orders-fulfillment-api" data-spec="case-orders-fulfillment-api/openapi.yaml">View</a>
+        </div>
+      </article>
+    </section>
+    <div id="swagger-ui"></div>
+  </main>
+  <script src="https://unpkg.com/swagger-ui-dist@5.18.2/swagger-ui-bundle.js"></script>
+  <script>
+    const views = document.querySelectorAll("a.view");
+
+    function show(specUrl, hash) {
+      views.forEach((link) => {
+        if (link.dataset.spec === specUrl) {
+          link.setAttribute("aria-current", "true");
+        } else {
+          link.removeAttribute("aria-current");
+        }
+      });
+      if (location.hash !== hash) {
+        history.replaceState(null, "", hash);
+      }
+      SwaggerUIBundle({
+        url: specUrl,
+        dom_id: "#swagger-ui",
+        deepLinking: false,
+        presets: [SwaggerUIBundle.presets.apis]
+      });
+    }
+
+    views.forEach((link) => {
+      link.addEventListener("click", (event) => {
+        event.preventDefault();
+        show(link.dataset.spec, link.getAttribute("href"));
+      });
+    });
+
+    const initial = document.querySelector(`a.view[href="${location.hash}"]`) || views[0];
+    show(initial.dataset.spec, initial.getAttribute("href"));
+  </script>
+</body>
+</html>

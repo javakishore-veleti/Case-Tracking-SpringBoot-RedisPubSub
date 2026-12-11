@@ -1,0 +1,28 @@
+@if (items().length === 0) {
+  <p class="lede">{{ emptyLabel() }}</p>
+} @else {
+  <div class="accordion-list">
+    @for (item of pageItems(); track track()(item)) {
+      <article class="acc-item" [class.open]="isOpen(item)">
+        <button type="button" class="acc-toggle" (click)="toggle(item)" [attr.aria-expanded]="isOpen(item)">
+          <ng-container *ngTemplateOutlet="headerDir()?.template ?? null; context: { $implicit: item }" />
+        </button>
+        @if (isOpen(item)) {
+          <div class="acc-body">
+            <ng-container *ngTemplateOutlet="bodyDir()?.template ?? null; context: { $implicit: item }" />
+          </div>
+        }
+      </article>
+    }
+  </div>
+  <nav class="pager" aria-label="Pages">
+    <button type="button" (click)="go(page() - 1)" [disabled]="page() === 1">Previous</button>
+    @for (number of pages(); track number) {
+      <button type="button" [class.current]="number === page()" (click)="go(number)" [attr.aria-current]="number === page() ? 'page' : null">
+        {{ number }}
+      </button>
+    }
+    <button type="button" (click)="go(page() + 1)" [disabled]="page() === pageCount()">Next</button>
+    <span class="pager-range">{{ rangeLabel() }}</span>
+  </nav>
+}

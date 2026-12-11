@@ -29,6 +29,7 @@ target/
 # Local process control
 logs/
 .app.pid
+.portal.pid
 
 # Editors
 .idea/

@@ -1,0 +1,126 @@
+@if (missing()) {
+  <header class="page-head">
+    <div>
+      <p class="crumb"><a routerLink="/customers">Customers</a></p>
+      <h1>Account not found</h1>
+      <p class="lede">That account is not in the seeded customer directory.</p>
+    </div>
+  </header>
+} @else if (customer(); as account) {
+  <header class="page-head">
+    <div>
+      <p class="crumb"><a routerLink="/customers">Customers</a></p>
+      <h1>{{ account.accountNumber }}</h1>
+      <p class="lede">Channel <span class="pill" [class]="'pill channel-' + account.channel">{{ account.channel }}</span></p>
+    </div>
+  </header>
+
+  <div class="actions">
+    <button type="button" class="btn btn-teal" (click)="loadQualifications()" [disabled]="qualsLoading()">Case qualifications</button>
+    <button type="button" class="btn btn-copper" (click)="loadOrders()" [disabled]="ordersLoading()">Orders</button>
+    <button type="button" class="btn btn-lagoon" (click)="openFulfillment()">Fulfillment</button>
+    <button type="button" class="btn btn-copper" (click)="createFakeOrder()" [disabled]="creating()">
+      {{ creating() ? 'Creating…' : 'Create Fake Order' }}
+    </button>
+  </div>
+
+  @if (qualsLoading()) {
+    <p class="status-line">Loading qualifications…</p>
+  }
+  @if (qualsError()) {
+    <p class="alert-warm" role="alert">{{ qualsError() }}</p>
+  }
+  @if (qualifications(); as qualifications) {
+    <section class="panel">
+      <div class="panel-head">
+        <h2>Case qualifications</h2>
+        <span class="count">{{ qualifications.length }}</span>
+      </div>
+      <app-paged-accordion [items]="qualifications" [pageSize]="10" [track]="trackQual" emptyLabel="No qualifications were returned.">
+        <ng-template appAccHeader let-qual>
+          <span class="acc-title">
+            <span>{{ qual.qualId }}</span>
+            <span>{{ qual.qualName }}</span>
+            <span class="pill" [class]="'pill status-' + qual.qualStatus">{{ qual.qualStatus }}</span>
+          </span>
+        </ng-template>
+        <ng-template appAccBody let-qual>
+          <p class="fact"><span>Account</span>{{ qual.accountNumber }}</p>
+          <p class="fact"><span>Channel</span>{{ qual.channel }}</p>
+          <p class="fact"><span>VIN</span>{{ qual.vin }}</p>
+          <p class="fact"><span>Code</span>{{ qual.qualCode }}</p>
+          <p class="fact"><span>Program</span>{{ qual.programCode }}</p>
+          <p class="fact"><span>Effective</span>{{ qual.effectiveOn }}</p>
+          <p class="fact"><span>Expires</span>{{ qual.expiresOn }}</p>
+        </ng-template>
+      </app-paged-accordion>
+    </section>
+  }
+
+  @if (ordersLoading()) {
+    <p class="status-line">Loading orders…</p>
+  }
+  @if (ordersError()) {
+    <p class="alert-warm" role="alert">{{ ordersError() }}</p>
+  }
+  @if (orders(); as orders) {
+    <section class="panel">
+      <div class="panel-head">
+        <h2>Orders</h2>
+        <span class="count">{{ orders.length }}</span>
+      </div>
+      <app-paged-accordion [items]="orders" [pageSize]="10" [track]="trackOrder" emptyLabel="No orders were returned for this account.">
+        <ng-template appAccHeader let-order>
+          <span class="acc-title">
+            <span>{{ order.orderNumber }}</span>
+            <span>{{ order.orderType }}</span>
+            <span class="pill" [class]="'pill status-' + order.orderStatus">{{ order.orderStatus }}</span>
+          </span>
+        </ng-template>
+        <ng-template appAccBody let-order>
+          <p class="fact"><span>Order id</span>{{ order.orderId }}</p>
+          <p class="fact"><span>Account</span>{{ order.accountNumber }}</p>
+          <p class="fact"><span>Channel</span>{{ order.channel }}</p>
+          <p class="fact"><span>VIN</span>{{ order.vin }}</p>
+          <p class="fact"><span>Type</span>{{ order.orderType }}</p>
+          <p class="fact"><span>Status</span>{{ order.orderStatus }}</p>
+          <p class="fact"><span>Created</span>{{ order.createdAt }}</p>
+        </ng-template>
+      </app-paged-accordion>
+    </section>
+  }
+
+  @if (showFulfillment()) {
+    <section class="panel">
+      <div class="panel-head">
+        <h2>Fulfillment</h2>
+        <span class="count">{{ createdOrders().length }}</span>
+      </div>
+      <p class="lede">Create Fake Order posts a new order. The orders service publishes ORDER_CREATED for fulfillment.</p>
+      @if (createNotice()) {
+        <p class="result-banner">{{ createNotice() }}</p>
+      }
+      @if (createError()) {
+        <p class="alert-warm" role="alert">{{ createError() }}</p>
+      }
+      <app-paged-accordion [items]="createdOrders()" [pageSize]="10" [track]="trackOrder" emptyLabel="No fake order has been created for this account yet.">
+        <ng-template appAccHeader let-order>
+          <span class="acc-title">
+            <span>{{ order.orderNumber }}</span>
+            <span>{{ order.orderType }}</span>
+            <span class="pill" [class]="'pill status-' + order.orderStatus">{{ order.orderStatus }}</span>
+          </span>
+        </ng-template>
+        <ng-template appAccBody let-order>
+          <p class="fact"><span>Order id</span>{{ order.orderId }}</p>
+          <p class="fact"><span>Account</span>{{ order.accountNumber }}</p>
+          <p class="fact"><span>Channel</span>{{ order.channel }}</p>
+          <p class="fact"><span>VIN</span>{{ order.vin }}</p>
+          <p class="fact"><span>Type</span>{{ order.orderType }}</p>
+          <p class="fact"><span>Status</span>{{ order.orderStatus }}</p>
+          <p class="fact"><span>Created</span>{{ order.createdAt }}</p>
+        </ng-template>
+      </app-paged-accordion>
+    </section>
+  }
+}

@@ -1,0 +1,31 @@
+<header class="page-head">
+  <div>
+    <h1>Customers</h1>
+    <p class="lede">Seeded accounts used by qualifications and orders.</p>
+  </div>
+  <span class="count">{{ customers.length }} accounts</span>
+</header>
+<div class="directory">
+  <table class="table table-hover align-middle mb-0">
+    <thead>
+      <tr>
+        <th>Account</th>
+        <th>Channel</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (customer of customers; track customer.accountNumber) {
+        <tr>
+          <td>
+            <a class="account-link" [routerLink]="['/customers', customer.accountNumber]">{{ customer.accountNumber }}</a>
+          </td>
+          <td><span class="pill" [class]="'pill channel-' + customer.channel">{{ customer.channel }}</span></td>
+          <td class="text-end">
+            <a class="btn btn-teal btn-sm" [routerLink]="['/customers', customer.accountNumber]">Details</a>
+          </td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>
