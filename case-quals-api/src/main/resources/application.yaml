@@ -16,12 +16,19 @@ spring:
 server:
   port: 8081
 
+orders-api:
+  base-url: ${ORDERS_API_BASE_URL:http://localhost:8082}
+
+feature:
+  toggles:
+    caching:
+      get_customer_quals:
+        eviction_time: 1800000
+
 app:
   redis:
     channel:
       order-created: case-tracking:order-created
-  cache:
-    ttl-seconds: 600
 
 management:
   endpoints:

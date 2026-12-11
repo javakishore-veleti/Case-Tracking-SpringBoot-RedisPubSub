@@ -18,7 +18,7 @@ import java.util.Optional;
 public class CustomerOrderCacheHandler {
 
     private static final Logger log = LoggerFactory.getLogger(CustomerOrderCacheHandler.class);
-    private static final String KEY_PREFIX = "case-orders:customer-orders:";
+    private static final String KEY_PREFIX = "case-orders-api:orders:cachekey:";
 
     private final StringRedisTemplate redis;
     private final ObjectMapper objectMapper;

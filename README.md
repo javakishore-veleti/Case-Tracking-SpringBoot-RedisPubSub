@@ -20,11 +20,11 @@ Facades and tasks take one context object. They do not take channel, account num
 - The value returned through the layers is a `Resp` type, such as `CustomerQualResp` and `OrderResp`.
 - The HTTP body is a separate type defined with the OpenAPI document, such as `CustomerQualificationsResponse` and `OrderCreatedResponse`.
 
-Redis cache handlers stay in each service's `handlers` package. Publishers live in `handlers.redis.publish`. Order-created subscribers live in `handlers.redis.subscribers.order_create`. The task in that package clears the service cache for the account number on the event.
+Redis cache handlers stay in each service's `handlers` package. Publishers live in `handlers.redis.publish`. Order-created subscribers live in `handlers.redis.subscribers.order_create`. The task in that package deletes the cache key that service wrote for the account number on the event. Keys are `{service-name}:{domain}:cachekey:{accountNumber}`: `case-quals-api:quals:cachekey:ACC-1001`, `case-orders-api:orders:cachekey:ACC-1001`, and `case-orders-fulfillment-api:orders:cachekey:ACC-1001`.
 
 ## What each service does
 
-`GET /api/v1/customer-quals?channel=WEB&accountNumber=ACC-1001` caches the response in Redis. The DAO returns the same 100 seeded qualification rows on every call.
+`GET /api/v1/customer-quals?channel=WEB&accountNumber=ACC-1001` loads qualifications and calls case-orders-api `GET /api/v1/customers/{accountNumber}/orders`. The quals response and that orders payload are stored together at `case-quals-api:quals:cachekey:{accountNumber}`. The Redis eviction time is `feature.toggles.caching.get_customer_quals.eviction_time` in milliseconds. The default is `1800000` (30 minutes). The DAO returns the same 100 seeded qualification rows on every cache miss.
 
 `GET /api/v1/customers/{accountNumber}/orders` returns that account's orders and caches the list.
 

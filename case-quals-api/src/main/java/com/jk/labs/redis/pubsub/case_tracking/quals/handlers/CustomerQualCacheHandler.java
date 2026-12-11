@@ -4,6 +4,7 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.jk.labs.redis.pubsub.case_tracking.quals.dto.CustomerQualCtx;
 import com.jk.labs.redis.pubsub.case_tracking.quals.dto.CustomerQualResp;
+import com.jk.labs.redis.pubsub.case_tracking.quals.dto.GetCustomerQualsCacheEntry;
 import com.jk.labs.redis.pubsub.case_tracking.quals.dto.OrderCreatedSubscriptionCtx;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -13,26 +14,24 @@ import org.springframework.stereotype.Component;
 
 import java.time.Duration;
 import java.util.Optional;
-import java.util.Set;
-import java.util.stream.Collectors;
 
 @Component
 public class CustomerQualCacheHandler {
 
     private static final Logger log = LoggerFactory.getLogger(CustomerQualCacheHandler.class);
-    private static final String INDEX_KEY = "case-quals:cache-index";
+    private static final String KEY_PREFIX = "case-quals-api:quals:cachekey:";
 
     private final StringRedisTemplate redis;
     private final ObjectMapper objectMapper;
-    private final long ttlSeconds;
+    private final long evictionTimeMillis;
 
     public CustomerQualCacheHandler(
             StringRedisTemplate redis,
             ObjectMapper objectMapper,
-            @Value("${app.cache.ttl-seconds}") long ttlSeconds) {
+            @Value("${feature.toggles.caching.get_customer_quals.eviction_time}") long evictionTimeMillis) {
         this.redis = redis;
         this.objectMapper = objectMapper;
-        this.ttlSeconds = ttlSeconds;
+        this.evictionTimeMillis = evictionTimeMillis;
     }
 
     public Optional<CustomerQualResp> get(CustomerQualCtx ctx) {
@@ -42,43 +41,36 @@ public class CustomerQualCacheHandler {
             return Optional.empty();
         }
         try {
-            return Optional.of(objectMapper.readValue(json, CustomerQualResp.class));
+            return Optional.of(objectMapper.readValue(json, GetCustomerQualsCacheEntry.class).quals());
         } catch (JsonProcessingException ex) {
             log.warn("discarding unreadable quals cache entry {}", key);
             redis.delete(key);
-            redis.opsForSet().remove(INDEX_KEY, key);
             return Optional.empty();
         }
     }
 
-    public void put(CustomerQualCtx ctx, CustomerQualResp resp) {
+    public void put(CustomerQualCtx ctx, GetCustomerQualsCacheEntry entry) {
         String key = key(ctx);
         try {
-            redis.opsForValue().set(key, objectMapper.writeValueAsString(resp), Duration.ofSeconds(ttlSeconds));
-            redis.opsForSet().add(INDEX_KEY, key);
+            redis.opsForValue().set(key, objectMapper.writeValueAsString(entry), Duration.ofMillis(evictionTimeMillis));
+            log.info("stored quals cache key {} evictionTimeMillis={}", key, evictionTimeMillis);
         } catch (JsonProcessingException ex) {
             throw new IllegalStateException("Unable to cache customer quals", ex);
         }
     }
 
     public int evictForAccount(OrderCreatedSubscriptionCtx ctx) {
-        String suffix = ":" + ctx.event().accountNumber();
-        Set<String> keys = redis.opsForSet().members(INDEX_KEY);
-        if (keys == null || keys.isEmpty()) {
-            return 0;
-        }
-        Set<String> matches = keys.stream()
-                .filter(key -> key.endsWith(suffix))
-                .collect(Collectors.toSet());
-        if (matches.isEmpty()) {
-            return 0;
-        }
-        Long deleted = redis.delete(matches);
-        redis.opsForSet().remove(INDEX_KEY, matches.toArray());
-        return deleted == null ? 0 : deleted.intValue();
+        String key = key(ctx.event().accountNumber());
+        Boolean removed = redis.delete(key);
+        log.info("deleted quals cache key {}", key);
+        return Boolean.TRUE.equals(removed) ? 1 : 0;
     }
 
     private String key(CustomerQualCtx ctx) {
-        return "case-quals:customer-quals:" + ctx.req().channel() + ":" + ctx.req().accountNumber();
+        return key(ctx.req().accountNumber());
+    }
+
+    private String key(String accountNumber) {
+        return KEY_PREFIX + accountNumber;
     }
 }

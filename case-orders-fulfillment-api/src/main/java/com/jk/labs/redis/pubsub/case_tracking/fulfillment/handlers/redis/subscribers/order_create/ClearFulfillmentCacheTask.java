@@ -19,7 +19,7 @@ public class ClearFulfillmentCacheTask {
 
     public void execute(OrderCreatedSubscriptionCtx ctx) {
         int removed = fulfillmentCacheHandler.evictForAccount(ctx);
-        log.info("cleared {} fulfillment cache entries for account {}",
-                removed, ctx.event().accountNumber());
+        log.info("deleted case-orders-fulfillment-api:orders:cachekey:{} removed={}",
+                ctx.event().accountNumber(), removed);
     }
 }

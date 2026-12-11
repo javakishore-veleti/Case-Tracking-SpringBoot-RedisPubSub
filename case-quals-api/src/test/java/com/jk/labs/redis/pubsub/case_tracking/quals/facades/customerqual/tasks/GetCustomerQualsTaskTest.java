@@ -1,9 +1,11 @@
 package com.jk.labs.redis.pubsub.case_tracking.quals.facades.customerqual.tasks;
 
+import com.jk.labs.redis.pubsub.case_tracking.quals.clients.CustomerOrdersClient;
 import com.jk.labs.redis.pubsub.case_tracking.quals.dao.CustomerQualDao;
 import com.jk.labs.redis.pubsub.case_tracking.quals.dto.CustomerQualCtx;
 import com.jk.labs.redis.pubsub.case_tracking.quals.dto.CustomerQualItem;
 import com.jk.labs.redis.pubsub.case_tracking.quals.dto.CustomerQualResp;
+import com.jk.labs.redis.pubsub.case_tracking.quals.dto.GetCustomerQualsCacheEntry;
 import com.jk.labs.redis.pubsub.case_tracking.quals.dto.GetCustomerQualsReq;
 import com.jk.labs.redis.pubsub.case_tracking.quals.handlers.CustomerQualCacheHandler;
 import org.junit.jupiter.api.Test;
@@ -23,7 +25,8 @@ class GetCustomerQualsTaskTest {
 
     private final CustomerQualDao dao = mock(CustomerQualDao.class);
     private final CustomerQualCacheHandler cache = mock(CustomerQualCacheHandler.class);
-    private final GetCustomerQualsTask task = new GetCustomerQualsTask(dao, cache);
+    private final CustomerOrdersClient ordersClient = mock(CustomerOrdersClient.class);
+    private final GetCustomerQualsTask task = new GetCustomerQualsTask(dao, cache, ordersClient);
 
     @Test
     void returnsCachedQualsWithoutCallingDao() {
@@ -35,6 +38,7 @@ class GetCustomerQualsTaskTest {
 
         assertSame(cached, actual);
         verify(dao, never()).findCustomerQuals(ctx);
+        verify(ordersClient, never()).getOrders(ctx);
     }
 
     @Test
@@ -42,12 +46,15 @@ class GetCustomerQualsTaskTest {
         CustomerQualCtx ctx = ctx();
         CustomerQualResp loaded = new CustomerQualResp(List.of(item("QUAL-0001"), item("QUAL-0002")));
         when(cache.get(ctx)).thenReturn(Optional.empty());
+        when(ordersClient.getOrders(ctx)).thenReturn("{\"accountNumber\":\"ACC-1001\",\"count\":1,\"orders\":[]}");
         when(dao.findCustomerQuals(ctx)).thenReturn(loaded);
 
         CustomerQualResp actual = task.execute(ctx);
 
         assertEquals(2, actual.qualifications().size());
-        verify(cache).put(ctx, loaded);
+        verify(ordersClient).getOrders(ctx);
+        verify(cache).put(ctx, new GetCustomerQualsCacheEntry(
+                loaded, "{\"accountNumber\":\"ACC-1001\",\"count\":1,\"orders\":[]}"));
     }
 
     private static CustomerQualCtx ctx() {

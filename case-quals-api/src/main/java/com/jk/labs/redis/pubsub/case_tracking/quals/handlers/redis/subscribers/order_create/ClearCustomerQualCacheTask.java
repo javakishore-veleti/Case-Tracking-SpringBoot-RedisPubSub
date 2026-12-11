@@ -19,7 +19,7 @@ public class ClearCustomerQualCacheTask {
 
     public void execute(OrderCreatedSubscriptionCtx ctx) {
         int removed = customerQualCacheHandler.evictForAccount(ctx);
-        log.info("cleared {} customer qual cache entries for account {}",
-                removed, ctx.event().accountNumber());
+        log.info("deleted case-quals-api:quals:cachekey:{} removed={}",
+                ctx.event().accountNumber(), removed);
     }
 }
