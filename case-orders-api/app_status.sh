@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+set -euo pipefail
+DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+export APP_NAME="case-orders-api"
+export APP_PORT="8082"
+exec "$DIR/../scripts/service.sh" status "$DIR"

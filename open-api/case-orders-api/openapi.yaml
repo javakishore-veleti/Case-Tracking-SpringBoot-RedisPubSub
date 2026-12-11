@@ -1,0 +1,139 @@
+openapi: 3.0.3
+info:
+  title: Case Orders API
+  version: 0.1.0
+  description: >
+    Reads a customer's orders and creates an order.
+    Creating an order publishes an ORDER_CREATED event on Redis channel
+    case-tracking:order-created.
+    The HTTP types are CustomerOrdersResponse, CreateOrderRequest, and OrderCreatedResponse.
+    Internal layers use GetOrdersForCustomerCtx, CreateOrderCtx, CreateOrderReq, and OrderResp.
+servers:
+  - url: http://localhost:8082
+paths:
+  /api/v1/customers/{accountNumber}/orders:
+    get:
+      operationId: getOrdersForCustomer
+      summary: Orders stored for one customer account
+      parameters:
+        - name: accountNumber
+          in: path
+          required: true
+          schema:
+            type: string
+          example: ACC-1001
+      responses:
+        "200":
+          description: Orders for the account
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CustomerOrdersResponse"
+        "400":
+          description: Account number is missing
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /api/v1/orders:
+    post:
+      operationId: createOrders
+      summary: Insert an order and publish ORDER_CREATED
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateOrderRequest"
+      responses:
+        "201":
+          description: Order stored and event published
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OrderCreatedResponse"
+        "400":
+          description: Request body is incomplete
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+components:
+  schemas:
+    ErrorResponse:
+      type: object
+      required: [status, message]
+      properties:
+        status:
+          type: integer
+        message:
+          type: string
+    CreateOrderRequest:
+      type: object
+      required: [accountNumber, channel, vin, orderType]
+      properties:
+        accountNumber:
+          type: string
+          example: ACC-1001
+        channel:
+          type: string
+          example: WEB
+        vin:
+          type: string
+          maxLength: 17
+          example: 1G1ORD00000000101
+        orderType:
+          type: string
+          example: PARTS
+    CustomerOrder:
+      type: object
+      properties:
+        orderId:
+          type: string
+        orderNumber:
+          type: string
+        accountNumber:
+          type: string
+        channel:
+          type: string
+        vin:
+          type: string
+        orderType:
+          type: string
+        orderStatus:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+    CustomerOrdersResponse:
+      type: object
+      required: [accountNumber, count, orders]
+      properties:
+        accountNumber:
+          type: string
+        count:
+          type: integer
+        orders:
+          type: array
+          items:
+            $ref: "#/components/schemas/CustomerOrder"
+    OrderCreatedResponse:
+      type: object
+      properties:
+        orderId:
+          type: string
+        orderNumber:
+          type: string
+        accountNumber:
+          type: string
+        channel:
+          type: string
+        vin:
+          type: string
+        orderType:
+          type: string
+        orderStatus:
+          type: string
+        createdAt:
+          type: string
+          format: date-time

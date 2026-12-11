@@ -1,0 +1,11 @@
+{
+  "name": "case-tracking-springboot-redis-pubsub",
+  "private": true,
+  "description": "Build, start, stop, and status for the case-tracking API microservices.",
+  "scripts": {
+    "local:middleware:apis:build:all": "bash scripts/apis-all.sh build",
+    "local:middleware:apis:all:start": "bash scripts/apis-all.sh start",
+    "local:middleware:apis:all:stop": "bash scripts/apis-all.sh stop",
+    "local:middleware:apis:all:status": "bash scripts/apis-all.sh status"
+  }
+}

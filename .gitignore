@@ -22,3 +22,19 @@
 # virtual machine crash logs, see http://www.java.com/en/download/help/error_hotspot.xml
 hs_err_pid*
 replay_pid*
+
+# Maven
+target/
+
+# Local process control
+logs/
+.app.pid
+
+# Editors
+.idea/
+*.iml
+.vscode/
+.DS_Store
+
+# Node
+node_modules/

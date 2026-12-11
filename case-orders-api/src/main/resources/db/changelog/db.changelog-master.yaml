@@ -1,0 +1,19 @@
+databaseChangeLog:
+  - changeSet:
+      id: 001-create-customer-order
+      author: case-orders-api
+      changes:
+        - sqlFile:
+            path: changes/001-create-customer-order.sql
+            relativeToChangelogFile: true
+            splitStatements: true
+            stripComments: false
+  - changeSet:
+      id: 002-seed-customer-order
+      author: case-orders-api
+      changes:
+        - sqlFile:
+            path: changes/002-seed-customer-order.sql
+            relativeToChangelogFile: true
+            splitStatements: true
+            stripComments: false

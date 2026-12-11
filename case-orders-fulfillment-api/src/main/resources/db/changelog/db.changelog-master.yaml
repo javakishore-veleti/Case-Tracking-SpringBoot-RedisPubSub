@@ -1,0 +1,10 @@
+databaseChangeLog:
+  - changeSet:
+      id: 001-baseline
+      author: case-orders-fulfillment-api
+      changes:
+        - sqlFile:
+            path: changes/001-baseline.sql
+            relativeToChangelogFile: true
+            splitStatements: true
+            stripComments: false

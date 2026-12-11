@@ -1,0 +1,42 @@
+spring:
+  application:
+    name: case-orders-api
+  profiles:
+    active: ${APP_PROFILE:h2}
+  config:
+    import:
+      - optional:classpath:h2.yaml
+      - optional:classpath:local-postgres.yaml
+  liquibase:
+    change-log: classpath:db/changelog/db.changelog-master.yaml
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+  jackson:
+    serialization:
+      write-dates-as-timestamps: false
+
+server:
+  port: 8082
+
+app:
+  redis:
+    channel:
+      order-created: case-tracking:order-created
+  cache:
+    ttl-seconds: 600
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      probes:
+        enabled: true
+
+logging:
+  level:
+    com.jk.labs.redis.pubsub.case_tracking: INFO

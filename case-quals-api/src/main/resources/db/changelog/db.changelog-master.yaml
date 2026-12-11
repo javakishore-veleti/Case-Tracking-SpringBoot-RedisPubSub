@@ -1,0 +1,19 @@
+databaseChangeLog:
+  - changeSet:
+      id: 001-create-customer-qual
+      author: case-quals-api
+      changes:
+        - sqlFile:
+            path: changes/001-create-customer-qual.sql
+            relativeToChangelogFile: true
+            splitStatements: true
+            stripComments: false
+  - changeSet:
+      id: 002-seed-customer-qual
+      author: case-quals-api
+      changes:
+        - sqlFile:
+            path: changes/002-seed-customer-qual.sql
+            relativeToChangelogFile: true
+            splitStatements: true
+            stripComments: false

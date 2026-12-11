@@ -1,0 +1,90 @@
+openapi: 3.0.3
+info:
+  title: Case Quals API
+  version: 0.1.0
+  description: >
+    Returns the fake customer-qualification set for a channel and account.
+    The HTTP response type is CustomerQualificationsResponse.
+    Internal layers use CustomerQualCtx, GetCustomerQualsReq, and CustomerQualResp.
+servers:
+  - url: http://localhost:8081
+paths:
+  /api/v1/customer-quals:
+    get:
+      operationId: getCustomerQuals
+      summary: Customer qualifications for a channel and account
+      parameters:
+        - name: channel
+          in: query
+          required: true
+          schema:
+            type: string
+          example: WEB
+        - name: accountNumber
+          in: query
+          required: true
+          schema:
+            type: string
+          example: ACC-1001
+      responses:
+        "200":
+          description: Qualification set for the request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CustomerQualificationsResponse"
+        "400":
+          description: Channel or account number is missing
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+components:
+  schemas:
+    ErrorResponse:
+      type: object
+      required: [status, message]
+      properties:
+        status:
+          type: integer
+        message:
+          type: string
+    CustomerQualification:
+      type: object
+      properties:
+        qualId:
+          type: string
+        accountNumber:
+          type: string
+        channel:
+          type: string
+        vin:
+          type: string
+        qualCode:
+          type: string
+        qualName:
+          type: string
+        qualStatus:
+          type: string
+        programCode:
+          type: string
+        effectiveOn:
+          type: string
+          format: date
+        expiresOn:
+          type: string
+          format: date
+    CustomerQualificationsResponse:
+      type: object
+      required: [channel, accountNumber, count, qualifications]
+      properties:
+        channel:
+          type: string
+        accountNumber:
+          type: string
+        count:
+          type: integer
+        qualifications:
+          type: array
+          items:
+            $ref: "#/components/schemas/CustomerQualification"

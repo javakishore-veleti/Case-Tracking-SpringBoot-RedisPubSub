@@ -1,0 +1,25 @@
+openapi: 3.0.3
+info:
+  title: Case Orders Fulfillment API
+  version: 0.1.0
+  description: >
+    Subscribes to Redis channel case-tracking:order-created and logs each message.
+    It does not expose a business resource yet. Process health is on the actuator endpoint.
+servers:
+  - url: http://localhost:8083
+paths:
+  /actuator/health:
+    get:
+      operationId: health
+      summary: Process health
+      responses:
+        "200":
+          description: The process is up
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: UP
